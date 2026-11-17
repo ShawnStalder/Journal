@@ -96,7 +96,7 @@
             <button type="button" class="btn small" title="Insert a table" aria-expanded="@(_isTablePickerOpen ? "true" : "false")" @onmousedown:preventDefault @onclick="ToggleTablePicker">Table</button>
             @if (_isTablePickerOpen)
             {
-                <div class="rte-table-picker" @onmouseleave="CloseTablePicker">
+                <div class="rte-table-picker" @onmouseleave="CloseTablePickerUnlessEditing" @onfocusin="() => _isCustomSizeFocused = true" @onfocusout="() => _isCustomSizeFocused = false">
                     <div class="rte-table-grid">
                         @foreach (var row in Enumerable.Range(1, PickerRows))
                         {
@@ -112,6 +112,15 @@
                         }
                     </div>
                     <div class="muted rte-table-size">@_hoverRows x @_hoverColumns</div>
+                    <div class="rte-table-custom">
+                        <label class="muted">Rows
+                            <input type="number" class="input small" min="1" max="@MaxTableRows" @bind="_customRows" @bind:event="oninput" @onkeydown="OnCustomSizeKeyDownAsync" />
+                        </label>
+                        <label class="muted">Columns
+                            <input type="number" class="input small" min="1" max="@MaxTableColumns" @bind="_customColumns" @bind:event="oninput" @onkeydown="OnCustomSizeKeyDownAsync" />
+                        </label>
+                        <button type="button" class="btn small" title="Insert a table of this size" @onclick="InsertCustomTableAsync">Insert</button>
+                    </div>
                 </div>
             }
         </span>
@@ -142,6 +151,8 @@
 
     private const int PickerRows = 6;
     private const int PickerColumns = 8;
+    private const int MaxTableRows = 100;
+    private const int MaxTableColumns = 30;
 
     private static readonly (string Id, string Label)[] TableActions =
     [
@@ -169,6 +180,9 @@
     private bool _isTablePickerOpen;
     private int _hoverRows = 3;
     private int _hoverColumns = 3;
+    private int _customRows = 3;
+    private int _customColumns = 10;
+    private bool _isCustomSizeFocused;
 
     [Parameter]
     public string InitialHtml { get; set; } = string.Empty;
@@ -290,7 +304,34 @@
 
     private void ToggleTablePicker() => _isTablePickerOpen = !_isTablePickerOpen;
 
-    private void CloseTablePicker() => _isTablePickerOpen = false;
+    private void CloseTablePickerUnlessEditing()
+    {
+        if (!_isCustomSizeFocused)
+        {
+            _isTablePickerOpen = false;
+        }
+    }
+
+    private async Task OnCustomSizeKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await InsertCustomTableAsync();
+        }
+        else if (e.Key == "Escape")
+        {
+            _isCustomSizeFocused = false;
+            _isTablePickerOpen = false;
+        }
+    }
+
+    private Task InsertCustomTableAsync()
+    {
+        var rows = Math.Clamp(_customRows, 1, MaxTableRows);
+        var columns = Math.Clamp(_customColumns, 1, MaxTableColumns);
+        _isCustomSizeFocused = false;
+        return InsertTableAsync(rows, columns);
+    }
 
     private void Hover(int rows, int columns)
     {

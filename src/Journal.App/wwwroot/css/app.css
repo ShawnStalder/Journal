@@ -1370,6 +1370,26 @@ h2 {
     border-color: var(--accent);
 }
 
+.rte-table-custom {
+    align-items: flex-end;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.rte-table-custom label {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    gap: 2px;
+}
+
+.rte-table-custom input {
+    width: 60px;
+}
+
 .rte-table-size {
     font-size: 12px;
     margin-top: 6px;
