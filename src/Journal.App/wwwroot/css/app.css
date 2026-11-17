@@ -388,6 +388,7 @@ h2 {
 }
 
 .note-body img {
+    height: auto;
     max-width: 100%;
 }
 
@@ -719,6 +720,7 @@ h2 {
 }
 
 .rte-surface img {
+    height: auto;
     max-width: 100%;
 }
 

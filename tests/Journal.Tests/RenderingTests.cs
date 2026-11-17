@@ -67,6 +67,25 @@ public sealed class RenderingTests
         Assert.Contains("data:image/png;base64,AAAA", result);
     }
 
+    [Theory]
+    [InlineData("<a href=\"data:text/html;base64,PHNjcmlwdD4=\">x</a>")]
+    [InlineData("<img src=\"data:image/svg+xml;base64,PHN2Zz4=\">")]
+    [InlineData("<img src=\"data:text/html,hello\">")]
+    public void Sanitize_RemovesDataUrlsThatAreNotEmbeddedPictures(string html)
+    {
+        var result = _sanitizer.Sanitize(html);
+
+        Assert.DoesNotContain("data:", result);
+    }
+
+    [Fact]
+    public void Sanitize_KeepsAltTextOnEmbeddedImages()
+    {
+        var result = _sanitizer.Sanitize("<img src=\"data:image/jpeg;base64,AAAA\" alt=\"Image\">");
+
+        Assert.Contains("alt=\"Image\"", result);
+    }
+
     [Fact]
     public void ToHtml_MarksKeywordsStringsNumbersAndComments()
     {

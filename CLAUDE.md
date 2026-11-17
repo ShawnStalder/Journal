@@ -71,6 +71,12 @@ This file is additive to the enterprise-managed standards (C#/.NET and SQL); it 
   display time by `code.highlight` using the bundled highlight.js in `wwwroot/lib/highlight` (see its NOTICE.txt).
   Language ids live in `CodeLanguages` (Core) and are the only classes `NoteHtmlSanitizer` allows; add a language there,
   in the `languageLabels` map in `journal.js`, and make sure the bundle includes its grammar.
+- **Pictures in text notes**: embedded in the note as `<img src="data:image/...;base64,...">`, so a note stays one
+  self-contained file. The toolbar's Image button (`rte.chooseImage`) and Ctrl+V (`handleEditorPaste`) both go through
+  `insertImageFiles` in `journal.js`, which shrinks anything wider than 1600 px on a canvas (GIFs are kept as is) before
+  inserting. A paste that also carries text (Excel, Word) keeps its normal paste. `NoteHtmlSanitizer` allows only
+  `data:image/(png|jpeg|bmp|gif|webp);base64,` data URLs; every other `data:` URL is removed. Because autosave rewrites
+  the whole note, notes with many large pictures get slow to save over the share.
 - **SQL editor**: a transparent `<textarea>` over a highlighted `<pre>`. `SqlHighlighter` produces the HTML. No external
   editor libraries, so the app works offline.
 - **Diagram notes**: Mermaid source stored as `.mmd` in `Diagrams`. `DiagramView` (display, pan/zoom, Copy SVG/PNG) and

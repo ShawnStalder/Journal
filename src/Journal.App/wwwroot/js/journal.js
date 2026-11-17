@@ -221,6 +221,61 @@
         });
     }
 
+    const maxEmbeddedImageWidth = 1600;
+    const embeddableImageTypes = ['image/png', 'image/jpeg', 'image/bmp', 'image/gif', 'image/webp'];
+
+    function isEmbeddableImage(file) {
+        return embeddableImageTypes.includes(file.type);
+    }
+
+    function readAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Notes live on a network share and are autosaved whole, so wide pictures are shrunk before they are embedded.
+    // GIFs are kept as they are because re-encoding would drop the animation.
+    async function toEmbeddedImageUrl(file) {
+        if (file.type === 'image/gif') {
+            return readAsDataUrl(file);
+        }
+
+        const bitmap = await createImageBitmap(file);
+        try {
+            const scale = Math.min(1, maxEmbeddedImageWidth / bitmap.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            return file.type === 'image/jpeg' ? canvas.toDataURL('image/jpeg', 0.9) : canvas.toDataURL('image/png');
+        } finally {
+            bitmap.close();
+        }
+    }
+
+    async function insertImageFiles(element, files) {
+        for (const file of files.filter(isEmbeddableImage)) {
+            try {
+                const url = await toEmbeddedImageUrl(file);
+                restoreSelection(element);
+                document.execCommand('insertHTML', false, `<img src="${url}" alt="Image">`);
+            } catch (error) {
+                window.alert(`'${file.name || 'The pasted image'}' could not be read as a picture.`);
+            }
+        }
+    }
+
+    // Pasting from Excel or Word also puts an image on the clipboard; those carry text too, so they keep their normal paste.
+    function pastedImageFiles(event) {
+        const hasText = (event.clipboardData.getData('text/plain') || '').trim() !== '';
+        const files = [...(event.clipboardData.files ?? [])].filter(isEmbeddableImage);
+        return hasText ? [] : files;
+    }
+
     function isInListItem() {
         const selection = document.getSelection();
         const node = selection && selection.anchorNode;
@@ -411,6 +466,13 @@
     // Code is always pasted as plain text so formatting from the source never leaks into the block.
     function handleEditorPaste(event) {
         if (!currentCodeElement()) {
+            const images = pastedImageFiles(event);
+            if (images.length > 0) {
+                event.preventDefault();
+                insertImageFiles(event.currentTarget, images);
+                return;
+            }
+
             window.journalInterop.table.handlePaste(event);
             return;
         }
@@ -549,6 +611,16 @@
                     `<pre data-lang="${labelFor(language)}"><code class="language-${language}">${body}</code></pre><p><br></p>`);
                 disableSpellcheckInCode(element);
                 placeCaretInInsertedBlock();
+            },
+
+            chooseImage(element) {
+                restoreSelection(element);
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/png,image/jpeg,image/bmp,image/gif,image/webp';
+                input.multiple = true;
+                input.addEventListener('change', () => insertImageFiles(element, [...input.files]));
+                input.click();
             },
 
             insertInlineCode(element) {

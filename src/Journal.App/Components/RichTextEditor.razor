@@ -92,6 +92,10 @@
             }
         </span>
 
+        <span class="rte-group">
+            <button type="button" class="btn small" title="Insert a picture (you can also paste one with Ctrl+V)" @onmousedown:preventDefault @onclick="ChooseImageAsync">Image</button>
+        </span>
+
         <span class="rte-group rte-table-insert">
             <button type="button" class="btn small" title="Insert a table" aria-expanded="@(_isTablePickerOpen ? "true" : "false")" @onmousedown:preventDefault @onclick="ToggleTablePicker">Table</button>
             @if (_isTablePickerOpen)
@@ -295,6 +299,11 @@
 
         await Js.InvokeVoidAsync("journalInterop.rte.insertCodeBlock", _surface, language);
         await Js.InvokeVoidAsync("journalInterop.rte.resetSelect", _codeSelect);
+    }
+
+    private Task ChooseImageAsync()
+    {
+        return Js.InvokeVoidAsync("journalInterop.rte.chooseImage", _surface).AsTask();
     }
 
     private async Task InsertInlineCodeAsync()
