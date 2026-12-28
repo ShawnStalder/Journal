@@ -20,7 +20,8 @@
         <div class="thumb-grid">
             @foreach (var image in Images)
             {
-                <ThumbnailTile @key="image.FilePath" Image="image" OnOpen="OnOpen" OnDelete="OnDelete" />
+                <ThumbnailTile @key="image.FilePath" Image="image" OnOpen="OnOpen"
+                               OnShowInFolder="OnShowInFolder" OnDelete="OnDelete" />
             }
         </div>
     </div>
@@ -41,6 +42,9 @@
 
     [Parameter]
     public EventCallback<JournalImage> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalImage> OnShowInFolder { get; set; }
 
     [Parameter]
     public EventCallback<JournalImage> OnDelete { get; set; }

@@ -74,4 +74,22 @@ public sealed class ImageStoreTests
 
         Assert.False(File.Exists(image.FilePath));
     }
+
+    [Fact]
+    public void GetImages_ReturnsTheNewNameAfterAFileIsRenamed()
+    {
+        using var root = new TemporaryJournalRoot();
+        var journal = root.CreateJournal();
+        var store = new ImageStore(root.Locations);
+        var original = store.AddImage(journal, "shot.png", new MemoryStream([1]));
+        var renamedPath = Path.Combine(root.Locations.GetImagesFolder(journal), "diagram.png");
+
+        File.Move(original.FilePath, renamedPath);
+        var renamed = Assert.Single(store.GetImages(journal));
+        store.DeleteImage(renamed);
+
+        Assert.Equal("diagram.png", renamed.FileName);
+        Assert.Equal(renamedPath, renamed.FilePath);
+        Assert.False(File.Exists(renamedPath));
+    }
 }

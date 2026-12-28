@@ -28,6 +28,8 @@ public interface IWindowManager
 
     void ShowImage(JournalImage image);
 
+    void CloseImage(string filePath);
+
     /// <summary>Opens a new note of the given type in its own editor window.</summary>
     void ShowNewNote(string journalName, NoteType type);
 
@@ -302,6 +304,14 @@ public sealed class WindowManager : IWindowManager
         catch (UnauthorizedAccessException)
         {
             ShowImageError(image);
+        }
+    }
+
+    public void CloseImage(string filePath)
+    {
+        if (_imageWindows.TryGetValue(filePath, out var window))
+        {
+            CloseLater(window);
         }
     }
 

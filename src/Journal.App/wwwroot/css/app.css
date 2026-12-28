@@ -597,9 +597,22 @@ h2 {
 
 .thumb-name {
     color: var(--muted);
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.thumb-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+}
+
+.thumb:hover .thumb-actions,
+.thumb-actions:focus-within {
+    opacity: 1;
 }
 
 /* Attachments */

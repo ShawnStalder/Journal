@@ -31,7 +31,12 @@ public sealed class ThumbnailProvider : IThumbnailProvider
         try
         {
             var dataUri = await Task.Run(() => CreateDataUri(image.FilePath));
-            _cache[key] = dataUri;
+            // Why: a file renamed or still being copied fails once, and must be retried later.
+            if (dataUri is not null)
+            {
+                _cache[key] = dataUri;
+            }
+
             return dataUri;
         }
         finally
@@ -47,6 +52,8 @@ public sealed class ThumbnailProvider : IThumbnailProvider
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            // Why: WPF caches by path, which shows the wrong picture after files are renamed.
+            bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
             bitmap.DecodePixelWidth = ThumbnailWidth;
             bitmap.UriSource = new Uri(path);
             bitmap.EndInit();

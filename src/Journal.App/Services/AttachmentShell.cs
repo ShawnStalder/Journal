@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace Journal.App.Services;
 
-/// <summary>Windows shell operations for attachments: choosing files, opening them and showing them in Explorer.</summary>
+/// <summary>Windows shell operations for journal files: choosing attachments, opening them and showing files in Explorer.</summary>
 public interface IAttachmentShell
 {
     /// <summary>Lets the user choose files to attach; returns their paths, or an empty list if they cancel.</summary>
@@ -18,6 +18,8 @@ public interface IAttachmentShell
     void Open(JournalAttachment attachment);
 
     void ShowInFolder(JournalAttachment attachment);
+
+    void ShowInFolder(JournalImage image);
 }
 
 public sealed class AttachmentShell : IAttachmentShell
@@ -43,20 +45,30 @@ public sealed class AttachmentShell : IAttachmentShell
         switch (AttachmentOpenPolicy.GetOpenAction(attachment.FileName))
         {
             case AttachmentOpenAction.TextEditor:
-                StartProcess(attachment, CreateTextEditorStart(attachment.FilePath));
+                StartProcess(attachment.FilePath, CreateTextEditorStart(attachment.FilePath));
                 break;
             case AttachmentOpenAction.ShowInFolder:
                 ShowInFolder(attachment);
                 break;
             default:
-                StartProcess(attachment, new ProcessStartInfo(attachment.FilePath) { UseShellExecute = true });
+                StartProcess(attachment.FilePath, new ProcessStartInfo(attachment.FilePath) { UseShellExecute = true });
                 break;
         }
     }
 
     public void ShowInFolder(JournalAttachment attachment)
     {
-        StartProcess(attachment, new ProcessStartInfo("explorer.exe", $"/select,\"{attachment.FilePath}\""));
+        SelectInExplorer(attachment.FilePath);
+    }
+
+    public void ShowInFolder(JournalImage image)
+    {
+        SelectInExplorer(image.FilePath);
+    }
+
+    private static void SelectInExplorer(string filePath)
+    {
+        StartProcess(filePath, new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\""));
     }
 
     private static ProcessStartInfo CreateTextEditorStart(string filePath)
@@ -66,11 +78,12 @@ public sealed class AttachmentShell : IAttachmentShell
         return startInfo;
     }
 
-    private static void StartProcess(JournalAttachment attachment, ProcessStartInfo startInfo)
+    private static void StartProcess(string filePath, ProcessStartInfo startInfo)
     {
-        if (!File.Exists(attachment.FilePath))
+        var fileName = Path.GetFileName(filePath);
+        if (!File.Exists(filePath))
         {
-            ShowWarning($"'{attachment.FileName}' could not be found. It may have been moved or deleted.");
+            ShowWarning($"'{fileName}' could not be found. It may have been moved or deleted.");
             return;
         }
 
@@ -80,7 +93,7 @@ public sealed class AttachmentShell : IAttachmentShell
         }
         catch (Win32Exception exception)
         {
-            ShowWarning($"'{attachment.FileName}' could not be opened: {exception.Message}");
+            ShowWarning($"'{fileName}' could not be opened: {exception.Message}");
         }
     }
 

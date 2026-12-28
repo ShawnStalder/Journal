@@ -96,6 +96,9 @@ This file is additive to the enterprise-managed standards (C#/.NET and SQL); it 
   window: `JournalPage.OnFilesDropped` sends image extensions to Images and every other file to Attachments.
   `AttachmentOpenPolicy` (Core) decides what Open does: scripts open in Notepad, programs are only shown in Explorer, and
   everything else uses its default application, so nothing is ever run from the shared folder.
+- **Images**: `ImagesPanel` shows the `Images` folder as thumbnails (`ThumbnailTile`). Each tile opens the viewer, shows
+  the file in Explorer (`IAttachmentShell.ShowInFolder`) or deletes it, which also closes its viewer. A rename in Explorer
+  reaches the page through `JournalWatcher`; the new path is a new tile. An open viewer keeps the old name in its title.
 - **Thumbnails**: `ThumbnailProvider` decodes with WPF imaging, caches by path and timestamp, and limits concurrent
   reads to protect the network share. Browsers cannot read the share directly, so thumbnails are served as data URIs.
 - **Tray and lifetime**: `ShutdownMode=OnExplicitShutdown`; a named mutex enforces a single instance. Restart saves the

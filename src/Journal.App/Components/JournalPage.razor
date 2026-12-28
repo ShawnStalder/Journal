@@ -70,6 +70,7 @@
             <ImagesPanel Images="_images"
                          OnUpload="AddImagesAsync"
                          OnOpen="OpenImage"
+                         OnShowInFolder="AttachmentShell.ShowInFolder"
                          OnDelete="DeleteImageAsync" />
             <AttachmentsPanel Attachments="_attachments"
                               OnAdd="ChooseAttachmentsAsync"
@@ -315,7 +316,14 @@
         }
     }
 
-    private Task DeleteImageAsync(JournalImage image) => ChangeJournalAsync(() => ImageStore.DeleteImage(image));
+    private async Task DeleteImageAsync(JournalImage image)
+    {
+        await ChangeJournalAsync(() => ImageStore.DeleteImage(image));
+        if (ErrorMessage is null)
+        {
+            Windows.CloseImage(image.FilePath);
+        }
+    }
 
     private void OpenImage(JournalImage image)
     {
