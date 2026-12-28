@@ -19,6 +19,7 @@ This file is additive to the enterprise-managed standards (C#/.NET and SQL); it 
     SQL\                 SQL notes, one .sql file each
     Diagrams\            Mermaid diagram notes, one .mmd file each
     Images\              .png / .bmp / .jpg / .jpeg
+    Attachments\         any other file, original name kept (hidden/system files are not listed)
 ```
 
 - Archived journals live in `<Root>\Archive\<Journal Name>\` (same layout). A journal is identified everywhere by its
@@ -35,7 +36,7 @@ This file is additive to the enterprise-managed standards (C#/.NET and SQL); it 
 
 ## Key components
 
-- **Stores** (`INoteStore`, `ITaskStore`, `IImageStore`, `IJournalCatalog`): small single-purpose classes over the file
+- **Stores** (`INoteStore`, `ITaskStore`, `IImageStore`, `IAttachmentStore`, `IJournalCatalog`): small single-purpose classes over the file
   system, registered as singletons in `App.xaml.cs`. They throw `JournalException` for problems the user can fix;
   file-system errors (`IOException`, `UnauthorizedAccessException`) bubble up.
 - **`SafeComponentBase`**: Razor pages inherit it and wrap store calls in `RunSafelyAsync`, which turns those expected
@@ -90,6 +91,11 @@ This file is additive to the enterprise-managed standards (C#/.NET and SQL); it 
   window closes its preview window.
   Saving a diagram that does not parse needs a second Save. Templates and the Help panel share `DiagramTemplates` (Core);
   add a diagram type there once and both pick it up.
+- **Attachments**: `AttachmentsPanel` lists the `Attachments` folder. Files are added through `IAttachmentShell.ChooseFiles`
+  (a WPF `OpenFileDialog`, so large files are copied on disk rather than through the WebView) or by dropping them on the
+  window: `JournalPage.OnFilesDropped` sends image extensions to Images and every other file to Attachments.
+  `AttachmentOpenPolicy` (Core) decides what Open does: scripts open in Notepad, programs are only shown in Explorer, and
+  everything else uses its default application, so nothing is ever run from the shared folder.
 - **Thumbnails**: `ThumbnailProvider` decodes with WPF imaging, caches by path and timestamp, and limits concurrent
   reads to protect the network share. Browsers cannot read the share directly, so thumbnails are served as data URIs.
 - **Tray and lifetime**: `ShutdownMode=OnExplicitShutdown`; a named mutex enforces a single instance. Restart saves the

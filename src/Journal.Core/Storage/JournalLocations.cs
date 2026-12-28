@@ -14,6 +14,8 @@ public sealed class JournalLocations
 
     public const string ImagesFolderName = "Images";
 
+    public const string AttachmentsFolderName = "Attachments";
+
     public const string ArchiveFolderName = "Archive";
 
     public JournalLocations(string rootPath)
@@ -49,4 +51,6 @@ public sealed class JournalLocations
     public string GetDiagramsFolder(string journalName) => Path.Combine(GetJournalFolder(journalName), DiagramsFolderName);
 
     public string GetImagesFolder(string journalName) => Path.Combine(GetJournalFolder(journalName), ImagesFolderName);
+
+    public string GetAttachmentsFolder(string journalName) => Path.Combine(GetJournalFolder(journalName), AttachmentsFolderName);
 }

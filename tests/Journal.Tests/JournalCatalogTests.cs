@@ -19,6 +19,7 @@ public sealed class JournalCatalogTests
         Assert.True(Directory.Exists(Path.Combine(root.Path, "Sprint 42", "SQL")));
         Assert.True(Directory.Exists(Path.Combine(root.Path, "Sprint 42", "Diagrams")));
         Assert.True(Directory.Exists(Path.Combine(root.Path, "Sprint 42", "Images")));
+        Assert.True(Directory.Exists(Path.Combine(root.Path, "Sprint 42", "Attachments")));
         Assert.True(File.Exists(Path.Combine(root.Path, "Sprint 42", "JournalTasks.tsk")));
     }
 

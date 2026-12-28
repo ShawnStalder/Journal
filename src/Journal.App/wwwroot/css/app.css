@@ -278,7 +278,7 @@ h2 {
 .side {
     display: grid;
     gap: 12px;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     min-height: 0;
 }
 
@@ -600,6 +600,82 @@ h2 {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Attachments */
+
+.attachment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.attachment {
+    align-items: center;
+    border-radius: 4px;
+    display: flex;
+    gap: 8px;
+    padding: 4px;
+}
+
+.attachment:hover {
+    background: var(--highlight);
+}
+
+.attachment-type {
+    background: var(--panel-raised);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    flex: none;
+    font-family: var(--code-font);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 0;
+    text-align: center;
+    width: 38px;
+}
+
+.attachment-open {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    font: inherit;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+}
+
+.attachment-open:hover .attachment-name,
+.attachment-open:focus-visible .attachment-name {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.attachment-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.attachment-meta {
+    font-size: 11px;
+}
+
+.attachment-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+}
+
+.attachment:hover .attachment-actions,
+.attachment-actions:focus-within {
+    opacity: 1;
 }
 
 /* Note editor window */

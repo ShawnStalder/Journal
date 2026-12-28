@@ -1,0 +1,42 @@
+<section class="panel attachments-panel" aria-label="Attachments">
+    <header class="panel-header">
+        <h2>Attachments</h2>
+        <span class="count">@Attachments.Count</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn small" @onclick="OnAdd">Add files</button>
+    </header>
+    <div class="panel-body">
+        @if (Attachments.Count == 0)
+        {
+            <p class="muted empty">Drop or add files such as scripts, documents or exports.</p>
+        }
+
+        <ul class="attachment-list">
+            @foreach (var attachment in Attachments)
+            {
+                <AttachmentRow @key="attachment.FilePath"
+                               Attachment="attachment"
+                               OnOpen="OnOpen"
+                               OnShowInFolder="OnShowInFolder"
+                               OnDelete="OnDelete" />
+            }
+        </ul>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<JournalAttachment> Attachments { get; set; } = [];
+
+    [Parameter]
+    public EventCallback OnAdd { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnShowInFolder { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnDelete { get; set; }
+}

@@ -1,0 +1,59 @@
+<li class="attachment" title="@Attachment.FileName">
+    <span class="attachment-type">@TypeLabel</span>
+    <button type="button" class="attachment-open" @onclick="() => OnOpen.InvokeAsync(Attachment)" title="@OpenTitle">
+        <span class="attachment-name">@Attachment.FileName</span>
+        <span class="muted attachment-meta">@FileSizeFormatter.Format(Attachment.SizeInBytes) &middot; @Attachment.AddedOn.ToString("MMM d, yyyy h:mm tt")</span>
+    </button>
+    @if (_isConfirmingDelete)
+    {
+        <button type="button" class="btn small danger" @onclick="ConfirmDeleteAsync">Delete</button>
+        <button type="button" class="btn small" @onclick="() => _isConfirmingDelete = false">Keep</button>
+    }
+    else
+    {
+        <span class="attachment-actions">
+            <button type="button" class="btn icon small" title="Show in folder" aria-label="Show @Attachment.FileName in folder"
+                    @onclick="() => OnShowInFolder.InvokeAsync(Attachment)">&#128193;</button>
+            <button type="button" class="btn icon small" title="Delete attachment" aria-label="Delete @Attachment.FileName"
+                    @onclick="() => _isConfirmingDelete = true">&#10005;</button>
+        </span>
+    }
+</li>
+
+@code {
+    private bool _isConfirmingDelete;
+
+    [Parameter, EditorRequired]
+    public JournalAttachment Attachment { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnShowInFolder { get; set; }
+
+    [Parameter]
+    public EventCallback<JournalAttachment> OnDelete { get; set; }
+
+    private string TypeLabel
+    {
+        get
+        {
+            var extension = Path.GetExtension(Attachment.FileName).TrimStart('.');
+            return extension.Length is > 0 and <= 4 ? extension.ToUpperInvariant() : "FILE";
+        }
+    }
+
+    private string OpenTitle => AttachmentOpenPolicy.GetOpenAction(Attachment.FileName) switch
+    {
+        AttachmentOpenAction.TextEditor => "Open in Notepad (scripts are never run from here)",
+        AttachmentOpenAction.ShowInFolder => "Show in folder (programs are never run from here)",
+        _ => "Open"
+    };
+
+    private async Task ConfirmDeleteAsync()
+    {
+        _isConfirmingDelete = false;
+        await OnDelete.InvokeAsync(Attachment);
+    }
+}

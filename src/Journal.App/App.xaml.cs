@@ -77,6 +77,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<INoteStore, NoteStore>();
         services.AddSingleton<ITaskStore, TaskStore>();
         services.AddSingleton<IImageStore, ImageStore>();
+        services.AddSingleton<IAttachmentStore, AttachmentStore>();
         services.AddSingleton<IJournalWatcherFactory, JournalWatcherFactory>();
         services.AddSingleton<NoteHtmlSanitizer>();
         services.AddSingleton<DiagramPreviewChannel>();
@@ -87,6 +88,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<ThemeService>();
         services.AddSingleton<IThumbnailProvider, ThumbnailProvider>();
         services.AddSingleton<ILinkService, LinkService>();
+        services.AddSingleton<IAttachmentShell, AttachmentShell>();
         services.AddSingleton<IWindowManager, WindowManager>();
         return services.BuildServiceProvider();
     }

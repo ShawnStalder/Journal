@@ -10,6 +10,7 @@ container of:
 - **Diagram notes** - Mermaid diagrams with a live preview, templates, syntax help, pan/zoom and copy as SVG or PNG, saved as `.mmd`.
 - **Tasks** - a checklist with the date and time each task was completed, saved in `JournalTasks.tsk`.
 - **Images** - `.png`, `.bmp` and `.jpg` files, shown as thumbnails that open in their own window.
+- **Attachments** - any other file (scripts, documents, exports), added with Add files or by dropping it on the window. Scripts open in Notepad and programs are only shown in Explorer, so nothing is run from the journal.
 
 The tray menu offers **New Journal**, **Open Journal**, **Theme** (dark/light), **Restart** and **Exit**. Journals open
 in their own windows and refresh automatically when files change on disk.

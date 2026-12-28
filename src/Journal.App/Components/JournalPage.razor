@@ -4,6 +4,8 @@
 @inject INoteStore NoteStore
 @inject ITaskStore TaskStore
 @inject IImageStore ImageStore
+@inject IAttachmentStore AttachmentStore
+@inject IAttachmentShell AttachmentShell
 @inject IJournalWatcherFactory WatcherFactory
 @inject IWindowManager Windows
 @inject AppSettings Settings
@@ -69,6 +71,11 @@
                          OnUpload="AddImagesAsync"
                          OnOpen="OpenImage"
                          OnDelete="DeleteImageAsync" />
+            <AttachmentsPanel Attachments="_attachments"
+                              OnAdd="ChooseAttachmentsAsync"
+                              OnOpen="AttachmentShell.Open"
+                              OnShowInFolder="AttachmentShell.ShowInFolder"
+                              OnDelete="DeleteAttachmentAsync" />
         </div>
     </main>
 </div>
@@ -77,6 +84,7 @@
     private IReadOnlyList<JournalNote> _notes = [];
     private IReadOnlyList<JournalTask> _tasks = [];
     private IReadOnlyList<JournalImage> _images = [];
+    private IReadOnlyList<JournalAttachment> _attachments = [];
     private IJournalWatcher? _watcher;
     private bool _isDisposed;
     private bool _isConfirmingArchive;
@@ -141,6 +149,7 @@
             _notes = snapshot.Notes;
             _tasks = snapshot.Tasks;
             _images = snapshot.Images;
+            _attachments = snapshot.Attachments;
         }, keepExistingError);
     }
 
@@ -149,7 +158,8 @@
         return new JournalSnapshot(
             NoteStore.GetNotes(JournalName),
             TaskStore.GetTasks(JournalName),
-            ImageStore.GetImages(JournalName));
+            ImageStore.GetImages(JournalName),
+            AttachmentStore.GetAttachments(JournalName));
     }
 
     private async Task ChangeJournalAsync(Action change)
@@ -262,21 +272,38 @@
         }
     }
 
+    // The drop lands on the window, not a panel, so images go to Images and every other file to Attachments.
     private void OnFilesDropped(string journalName, IReadOnlyList<string> paths)
     {
-        var imagePaths = paths
-            .Where(path => Journal.Core.Storage.ImageStore.Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
+        var filePaths = paths
+            .Where(File.Exists)
             .ToList();
-        if (_isDisposed || journalName != JournalName || imagePaths.Count == 0)
+        if (_isDisposed || journalName != JournalName || filePaths.Count == 0)
         {
             return;
         }
 
+        var imagePaths = filePaths
+            .Where(IsImagePath)
+            .ToList();
+        var attachmentPaths = filePaths
+            .Except(imagePaths)
+            .ToList();
+
         _ = InvokeAsync(async () =>
         {
-            await ChangeJournalAsync(() => CopyImages(imagePaths));
+            await ChangeJournalAsync(() =>
+            {
+                CopyImages(imagePaths);
+                CopyAttachments(attachmentPaths);
+            });
             StateHasChanged();
         });
+    }
+
+    private static bool IsImagePath(string path)
+    {
+        return Journal.Core.Storage.ImageStore.Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
     }
 
     private void CopyImages(IReadOnlyList<string> paths)
@@ -295,8 +322,31 @@
         Windows.ShowImage(image);
     }
 
+    private Task ChooseAttachmentsAsync()
+    {
+        var paths = AttachmentShell.ChooseFiles();
+        return paths.Count == 0
+            ? Task.CompletedTask
+            : ChangeJournalAsync(() => CopyAttachments(paths));
+    }
+
+    private void CopyAttachments(IReadOnlyList<string> paths)
+    {
+        foreach (var path in paths)
+        {
+            using var content = File.OpenRead(path);
+            AttachmentStore.AddAttachment(JournalName, Path.GetFileName(path), content);
+        }
+    }
+
+    private Task DeleteAttachmentAsync(JournalAttachment attachment)
+    {
+        return ChangeJournalAsync(() => AttachmentStore.DeleteAttachment(attachment));
+    }
+
     private sealed record JournalSnapshot(
         IReadOnlyList<JournalNote> Notes,
         IReadOnlyList<JournalTask> Tasks,
-        IReadOnlyList<JournalImage> Images);
+        IReadOnlyList<JournalImage> Images,
+        IReadOnlyList<JournalAttachment> Attachments);
 }
